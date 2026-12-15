@@ -29,6 +29,7 @@ public class D2Compressor extends Deflater implements Compressor {
   private final Checksum checksum = new CRC32(); // tracks CRC of uncompressed data
   private long bytesWritten;
   private long bytesRead;
+  boolean needsReset;
 
   /**
    * Uses best compression, and instructs the no wrap mode.
@@ -39,13 +40,30 @@ public class D2Compressor extends Deflater implements Compressor {
 
   @Override
   public void setInput(byte[] b, int off, int len) {
+    if ((off | len | (off + len) | (b.length - (off + len))) < 0) {
+      throw new ArrayIndexOutOfBoundsException();
+    }
+    if (needsReset) {
+      reset();
+    }
     super.setInput(b, off, len);
     checksum.update(b, off, len);
   }
 
   @Override
   public int compress(byte[] b, int off, int len) throws IOException {
-    int compressedSize = deflate(b, off, len, SYNC_FLUSH);
+    return deflateTo(b, off, len, NO_FLUSH);
+  }
+
+  int syncFlush(byte[] b, int off, int len) {
+    return deflateTo(b, off, len, SYNC_FLUSH);
+  }
+
+  private int deflateTo(byte[] b, int off, int len, int flush) {
+    if (needsReset) {
+      reset();
+    }
+    int compressedSize = deflate(b, off, len, flush);
 
     // copied out, so they are still available even after closing
     bytesWritten = super.getBytesWritten();
@@ -53,11 +71,22 @@ public class D2Compressor extends Deflater implements Compressor {
     return compressedSize;
   }
 
+  void finishPart() {
+    super.reset();
+    needsReset = true;
+  }
+
+  @Override
+  public void reset() {
+    super.reset();
+    bytesWritten = bytesRead = 0;
+    checksum.reset();
+    needsReset = false;
+  }
+
   @Override
   public void reinit(Configuration conf) {
     reset();
-    bytesWritten = bytesRead = 0;
-    checksum.reset();
   }
 
   /**
