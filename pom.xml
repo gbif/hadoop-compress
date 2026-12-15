@@ -10,7 +10,7 @@
 
   <groupId>org.gbif.hadoop</groupId>
   <artifactId>hadoop-compress</artifactId>
-  <version>2.0.2-SNAPSHOT</version>
+  <version>2.0.2</version>
   <packaging>jar</packaging>
 
   <repositories>
@@ -45,7 +45,7 @@
     <connection>scm:git:git@github.com:gbif/hadoop-compress.git</connection>
     <url>https://github.com/gbif/hadoop-compress</url>
     <developerConnection>scm:git:git@github.com:gbif/hadoop-compress.git</developerConnection>
-    <tag>HEAD</tag>
+    <tag>hadoop-compress-2.0.2</tag>
   </scm>
 
   <distributionManagement>
